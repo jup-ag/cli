@@ -35,6 +35,14 @@ describe("removeInsignificantZeros", () => {
     expect(NumberConverter.removeInsignificantZeros("123.456")).toBe("123.456");
   });
 
+  test("keeps integer zeros when the decimal part is empty or all zeros", () => {
+    expect(NumberConverter.removeInsignificantZeros("100.")).toBe("100");
+    expect(NumberConverter.removeInsignificantZeros("1200.")).toBe("1200");
+    expect(NumberConverter.removeInsignificantZeros("100.0")).toBe("100");
+    expect(NumberConverter.removeInsignificantZeros("1200.00")).toBe("1200");
+    expect(NumberConverter.removeInsignificantZeros("100.50")).toBe("100.5");
+  });
+
   test("preserves leading zero before decimal", () => {
     expect(NumberConverter.removeInsignificantZeros("0.5")).toBe("0.5");
     expect(NumberConverter.removeInsignificantZeros("0.123")).toBe("0.123");
@@ -83,6 +91,25 @@ describe("fromChainAmount", () => {
     expect(NumberConverter.fromChainAmount("1500000", 6, 1)).toBe("1.5");
   });
 
+  test("zero decimals keeps trailing zeros of the integer", () => {
+    expect(NumberConverter.fromChainAmount("1", 0)).toBe("1");
+    expect(NumberConverter.fromChainAmount("100", 0)).toBe("100");
+    expect(NumberConverter.fromChainAmount("1200", 0)).toBe("1200");
+    expect(NumberConverter.fromChainAmount(1000n, 0)).toBe("1000");
+    expect(NumberConverter.fromChainAmount("0", 0)).toBe("0");
+  });
+
+  test("zero decimals with multiplier", () => {
+    expect(NumberConverter.fromChainAmount("100", 0, 2)).toBe("200");
+    expect(NumberConverter.fromChainAmount("1200", 0, 1)).toBe("1200");
+  });
+
+  test("round integer amounts at other decimals keep their zeros", () => {
+    expect(NumberConverter.fromChainAmount("1000000000", 6)).toBe("1000");
+    expect(NumberConverter.fromChainAmount("2000000000", 9)).toBe("2");
+    expect(NumberConverter.fromChainAmount("120000000", 6)).toBe("120");
+  });
+
   test("large amounts (SOL-scale)", () => {
     // 1 SOL = 1000000000 lamports, 9 decimals
     expect(NumberConverter.fromChainAmount("1000000000", 9)).toBe("1");
@@ -122,6 +149,12 @@ describe("toChainAmount", () => {
 
   test("multiplier of 1 is no-op", () => {
     expect(NumberConverter.toChainAmount("1.5", 6, 1)).toBe("1500000");
+  });
+
+  test("zero decimals", () => {
+    expect(NumberConverter.toChainAmount("100", 0)).toBe("100");
+    expect(NumberConverter.toChainAmount("1200", 0)).toBe("1200");
+    expect(NumberConverter.toChainAmount("12.9", 0)).toBe("12");
   });
 
   test("round-trip with fromChainAmount", () => {

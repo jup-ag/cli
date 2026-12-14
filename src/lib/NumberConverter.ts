@@ -19,13 +19,15 @@ export class NumberConverter {
     }
 
     let end = str.length - 1;
-    if (str.includes(".")) {
-      while (end >= 0 && (str[end] === "0" || str[end] === ".")) {
+    const dot = str.indexOf(".");
+    if (dot !== -1) {
+      // Only strip zeros that sit after the decimal point, so "100." and
+      // "100.0" keep the integer zeros.
+      while (end > dot && str[end] === "0") {
         end--;
-        if (str[end] === ".") {
-          end--;
-          break;
-        }
+      }
+      if (end === dot) {
+        end--;
       }
     }
 
