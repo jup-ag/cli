@@ -19,13 +19,15 @@ export class NumberConverter {
     }
 
     let end = str.length - 1;
-    if (str.includes(".")) {
-      while (end >= 0 && (str[end] === "0" || str[end] === ".")) {
+    const dot = str.indexOf(".");
+    if (dot !== -1) {
+      // Strip trailing zeros of the fractional part only, never past the point
+      // into the integer part ("100." stays "100").
+      while (end > dot && str[end] === "0") {
         end--;
-        if (str[end] === ".") {
-          end--;
-          break;
-        }
+      }
+      if (end === dot) {
+        end--;
       }
     }
 
