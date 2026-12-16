@@ -118,16 +118,32 @@ export type OrderDetails = {
   estimatedTotalFeeUsd: string;
 };
 
+export type ExecutionContext = Record<string, unknown>;
+
+export type Execution = {
+  endpoint: string;
+  context: ExecutionContext;
+};
+
 export type CreateOrderResponse = {
   transaction: string;
   txMeta: { blockhash: string; lastValidBlockHeight: string };
   externalOrderId: string;
   requiredSigners: string[];
+  execution?: Execution | undefined;
   order: OrderDetails;
 };
 
+export type ExecuteOrderRequest = {
+  signedTransaction: string;
+  // `execution.context` from the order build, passed unchanged
+  context?: ExecutionContext | undefined;
+};
+
 export type ExecuteOrderResponse = {
-  signature: string;
+  status: "Success" | "Failed";
+  signature?: string | null | undefined;
+  error?: string | null | undefined;
 };
 
 export type ClaimPositionResponse = {
@@ -273,10 +289,10 @@ export class PredictionsClient {
       .json();
   }
 
-  public static async postExecute(req: {
-    signedTransaction: string;
-  }): Promise<ExecuteOrderResponse> {
-    return this.#ky.post("orders/execute", { json: req }).json();
+  public static async postExecute(
+    req: ExecuteOrderRequest
+  ): Promise<ExecuteOrderResponse> {
+    return this.#ky.post("execute", { json: req }).json();
   }
 
   public static async closePosition(

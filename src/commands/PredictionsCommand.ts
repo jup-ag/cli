@@ -6,6 +6,7 @@ import {
   PredictionsClient,
   type ClaimPositionResponse,
   type CreateOrderResponse,
+  type Execution,
   type PredictionEvent,
 } from "../clients/PredictionsClient.ts";
 import { resolveWalletAsset } from "../lib/Asset.ts";
@@ -360,7 +361,7 @@ export class PredictionsCommand {
       depositMint: token.id,
     });
 
-    const result = await this.signAndExecute(signer, res.transaction);
+    const result = await this.signAndExecute(signer, res);
 
     const { order } = res;
     const contracts = Number(order.contracts);
@@ -517,15 +518,25 @@ export class PredictionsCommand {
 
   private static async signAndExecute(
     signer: Signer,
-    transaction: string
+    build: { transaction: string; execution?: Execution | undefined }
   ): Promise<{ signature: string | null }> {
     if (Config.dryRun) {
       return { signature: null };
     }
     const signedTx = await signer.signTransaction(
-      transaction as Base64EncodedBytes
+      build.transaction as Base64EncodedBytes
     );
-    return PredictionsClient.postExecute({ signedTransaction: signedTx });
+    const result = await PredictionsClient.postExecute({
+      signedTransaction: signedTx,
+      context: build.execution?.context,
+    });
+    if (result.status === "Failed") {
+      throw new Error(
+        `Transaction failed: ${result.error ?? "unknown error"}` +
+          (result.signature ? ` [signature: ${result.signature}]` : "")
+      );
+    }
+    return { signature: result.signature ?? null };
   }
 
   private static async close(opts: {
@@ -549,7 +560,7 @@ export class PredictionsCommand {
       }[] = [];
 
       for (const item of res.data) {
-        const execResult = await this.signAndExecute(signer, item.transaction);
+        const execResult = await this.signAndExecute(signer, item);
         const isClaim = "position" in item;
         const pubkey = isClaim
           ? (item as ClaimPositionResponse).position.positionPubkey
@@ -608,7 +619,7 @@ export class PredictionsCommand {
         opts.position,
         signer.address
       );
-      const result = await this.signAndExecute(signer, res.transaction);
+      const result = await this.signAndExecute(signer, res);
 
       const contracts = Number(res.position.contracts);
       const payoutUsd = NumberConverter.fromMicroUsd(
@@ -656,7 +667,7 @@ export class PredictionsCommand {
         opts.position,
         signer.address
       );
-      const result = await this.signAndExecute(signer, res.transaction);
+      const result = await this.signAndExecute(signer, res);
 
       const { order } = res;
       const contracts = Number(order.contracts);

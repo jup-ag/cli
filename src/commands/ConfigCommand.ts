@@ -19,7 +19,7 @@ export class ConfigCommand {
       .option("--output <type>", "Set the output format ('table' or 'json')")
       .option(
         "--api-key [key]",
-        "Use an API key from https://portal.jup.ag/ for higher rate limits"
+        "Use an API key from https://developers.jup.ag/portal for higher rate limits"
       )
       .action((opts) => this.set(opts));
   }

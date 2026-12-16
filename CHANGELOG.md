@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Breaking Changes
+
+- Remove `spot portfolio`. It read Ultra `/holdings`, which has no public successor
+- Remove `--limit` from `spot tokens`. `/tokens/v2/search` documents only `query`
+
+### Improvements
+
+- Use Swap API V2 (`/swap/v2/order` and `/swap/v2/execute`) instead of Ultra for `spot quote`, `spot swap` and `lend earn deposit`/`withdraw`
+- Send keyless requests to `api.jup.ag` instead of `lite-api.jup.ag`, which is being phased out
+- Submit `predictions` transactions to `POST /prediction/v1/execute` with the order build's `execution.context`, and surface failed executions as errors
+- Surface failed swap executions as errors instead of reading missing result amounts
+- Send a `User-Agent: jupiter-cli/<version>` header on all API requests
+- Fix the API key portal link in `config set --api-key` help and `docs/config.md`
+
 ## v0.10.1
 
 ### Bug Fixes

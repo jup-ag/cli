@@ -1,53 +1,7 @@
-import type { Address, Base64EncodedBytes } from "@solana/kit";
+import type { Address } from "@solana/kit";
 import ky from "ky";
 
 import { ClientConfig } from "./ClientConfig.ts";
-
-type GetOrderRequest = {
-  inputMint: string;
-  outputMint: string;
-  amount: string;
-  taker?: string | undefined;
-  slippageBps?: string | undefined;
-};
-
-export type GetOrderResponse = {
-  error?: string | undefined;
-  errorCode?: number | undefined;
-  errorMessage?: string | undefined;
-  requestId: string;
-  inAmount: string;
-  inUsdValue: number;
-  outAmount: string;
-  outUsdValue: number;
-  otherAmountThreshold: string;
-  priceImpact: number;
-  taker: string | null;
-  transaction: "" | Base64EncodedBytes; // empty string denotes invalid transaction
-  router: string;
-  platformFee: {
-    feeBps: number;
-  };
-  gasless?: boolean | undefined;
-  prioritizationFeePayer?: string | undefined;
-  prioritizationFeeLamports?: number | undefined;
-  rentFeePayer?: string | undefined;
-  rentFeeLamports?: number | undefined;
-  signatureFeePayer?: string | undefined;
-  signatureFeeLamports?: number | undefined;
-};
-
-export type PostExecuteRequest = {
-  requestId: string;
-  signedTransaction: string;
-};
-
-export type PostExecuteResponse = {
-  code: number;
-  inputAmountResult: string;
-  outputAmountResult: string;
-  signature: string;
-};
 
 export type HoldingsTokenAccount = {
   account: string;
@@ -159,22 +113,10 @@ export class UltraClient {
     headers: ClientConfig.headers,
   });
 
-  public static async getOrder(
-    req: GetOrderRequest
-  ): Promise<GetOrderResponse> {
-    return this.#ky
-      .get("order", { searchParams: req, throwHttpErrors: false })
-      .json();
-  }
-
   public static async getHoldings(
     address: string
   ): Promise<GetHoldingsResponse> {
     return this.#ky.get(`holdings/${address}`).json();
-  }
-
-  public static async postExecute(req: PostExecuteRequest) {
-    return this.#ky.post<PostExecuteResponse>("execute", { json: req }).json();
   }
 
   public static async getTransferTokenTx(
