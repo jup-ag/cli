@@ -9,7 +9,7 @@ export class ClientConfig {
 
   public static readonly headers: Record<string, string> = {
     "User-Agent": `jupiter-cli/${version}`,
-    "x-client-platform": "jupiter.cli",
+    "x-client-platform": "devtools.cli",
     ...(this.#API_KEY && {
       "x-api-key": this.#API_KEY,
     }),
