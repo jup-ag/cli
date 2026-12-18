@@ -25,6 +25,12 @@ describe("removeInsignificantZeros", () => {
     expect(NumberConverter.removeInsignificantZeros("10.10")).toBe("10.1");
   });
 
+  test("keeps integer zeros when the decimal part is empty", () => {
+    expect(NumberConverter.removeInsignificantZeros("100.")).toBe("100");
+    expect(NumberConverter.removeInsignificantZeros("1200.")).toBe("1200");
+    expect(NumberConverter.removeInsignificantZeros("100.00")).toBe("100");
+  });
+
   test("strips entire decimal part if all zeros", () => {
     expect(NumberConverter.removeInsignificantZeros("5.00")).toBe("5");
     expect(NumberConverter.removeInsignificantZeros("100.000")).toBe("100");
@@ -65,6 +71,22 @@ describe("fromChainAmount", () => {
 
   test("zero amount", () => {
     expect(NumberConverter.fromChainAmount("0", 6)).toBe("0");
+  });
+
+  test("zero decimals keep round amounts", () => {
+    expect(NumberConverter.fromChainAmount("100", 0)).toBe("100");
+    expect(NumberConverter.fromChainAmount("1200", 0)).toBe("1200");
+    expect(NumberConverter.fromChainAmount("7", 0)).toBe("7");
+    expect(NumberConverter.fromChainAmount(100n, 0)).toBe("100");
+  });
+
+  test("zero decimals with multiplier", () => {
+    expect(NumberConverter.fromChainAmount("100", 0, 2)).toBe("200");
+  });
+
+  test("round amounts at other decimals", () => {
+    expect(NumberConverter.fromChainAmount("10000", 2)).toBe("100");
+    expect(NumberConverter.fromChainAmount("1000000000", 6)).toBe("1000");
   });
 
   test("accepts bigint", () => {
