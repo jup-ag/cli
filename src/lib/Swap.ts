@@ -2,10 +2,10 @@ import type { Base64EncodedBytes } from "@solana/kit";
 
 import type { Token } from "../clients/DatapiClient.ts";
 import {
-  UltraClient,
+  SwapClient,
   type GetOrderResponse,
   type PostExecuteResponse,
-} from "../clients/UltraClient.ts";
+} from "../clients/SwapClient.ts";
 import { Config } from "./Config.ts";
 import { NumberConverter } from "./NumberConverter.ts";
 import type { Signer } from "./Signer.ts";
@@ -46,7 +46,7 @@ export class Swap {
     const inputMultiplier = this.getScaledUiMultiplier(inputToken);
     const outputMultiplier = this.getScaledUiMultiplier(outputToken);
 
-    const order = await UltraClient.getOrder({
+    const order = await SwapClient.getOrder({
       inputMint: inputToken.id,
       outputMint: outputToken.id,
       amount:
@@ -110,10 +110,16 @@ export class Swap {
     const signedTx = await signer.signTransaction(
       order.transaction as Base64EncodedBytes
     );
-    const result = await UltraClient.postExecute({
+    const result = await SwapClient.postExecute({
       requestId: order.requestId,
       signedTransaction: signedTx,
     });
+    if (result.status === "Failed") {
+      throw new Error(
+        `Swap failed (code ${result.code}): ${result.error ?? "unknown error"}` +
+          (result.signature ? ` [signature: ${result.signature}]` : "")
+      );
+    }
 
     const inAmount = NumberConverter.fromChainAmount(
       result.inputAmountResult,

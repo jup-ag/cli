@@ -25,7 +25,7 @@ jup config set --active-key <name>
 
 ### Set API key
 
-Use an API key from <https://portal.jup.ag/> for higher rate limits:
+Use an API key from <https://developers.jup.ag/portal> for higher rate limits:
 
 ```bash
 jup config set --api-key <key>

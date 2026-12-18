@@ -34,8 +34,6 @@ jup keys add key1 --private-key <key>
 # Sign a base64 transaction returned from --dry-run
 jup sign --tx <base64-transaction>
 
-# View your spot portfolio
-jup spot portfolio
 # Swap 1 SOL to USDC
 jup spot swap --from SOL --to USDC --amount 1
 # Reclaim rent from empty token accounts
@@ -80,7 +78,7 @@ jup vrfd submit --token <mint-address> --project-twitter @projecthandle --descri
 - [Config](docs/config.md): CLI settings and configurations
 - [Keys](docs/keys.md): Private key management
 - [Sign](docs/sign.md): Sign transactions from `--dry-run`
-- [Spot](docs/spot.md): Spot trading, transfers, token search and portfolio data
+- [Spot](docs/spot.md): Spot trading, transfers and token search
 - [Perps](docs/perps.md): Perps trading (leveraged longs/shorts)
 - [Lend](docs/lend.md): Lending and yield farming
 - [Predictions](docs/predictions.md): Prediction markets

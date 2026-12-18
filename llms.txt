@@ -13,7 +13,7 @@ On failure, commands exit with non-zero code with an error message. In JSON mode
 - [Config](docs/config.md): CLI settings and configurations
 - [Keys](docs/keys.md): Private key management
 - [Sign](docs/sign.md): Sign transactions from `--dry-run`
-- [Spot](docs/spot.md): Spot trading, transfers, token search and portfolio data
+- [Spot](docs/spot.md): Spot trading, transfers and token search
 - [Perps](docs/perps.md): Perps trading (leveraged longs/shorts)
 - [Lend](docs/lend.md): Lending and yield farming
 - [Predictions](docs/predictions.md): Prediction markets

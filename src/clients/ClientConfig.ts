@@ -1,14 +1,15 @@
+import { version } from "../../package.json";
 import { Config } from "../lib/Config.ts";
 
 export class ClientConfig {
   static readonly #API_KEY = Config.load().apiKey;
 
-  public static readonly host = this.#API_KEY
-    ? "https://api.jup.ag"
-    : "https://lite-api.jup.ag";
+  // Keyless requests also go to api.jup.ag (lite-api.jup.ag is being phased out)
+  public static readonly host = "https://api.jup.ag";
 
   public static readonly headers: Record<string, string> = {
-    "x-client-platform": "jupiter.cli",
+    "User-Agent": `jupiter-cli/${version}`,
+    "x-client-platform": "devtools.cli",
     ...(this.#API_KEY && {
       "x-api-key": this.#API_KEY,
     }),

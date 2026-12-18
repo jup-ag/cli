@@ -86,11 +86,9 @@ export type Token = {
     | undefined;
 };
 
+// `/tokens/v2/search` documents only `query`
 type GetSearchTokensRequest = {
   query: string;
-  filters?: string | undefined;
-  limit?: string | undefined;
-  sortBy?: string | undefined;
 };
 
 type GetSearchTokensResponse = Token[];
@@ -168,7 +166,6 @@ export class DatapiClient {
       batches.map((batch) =>
         this.getTokensSearch({
           query: batch.join(","),
-          limit: BATCH_SIZE.toString(),
         })
       )
     );
@@ -178,7 +175,6 @@ export class DatapiClient {
   public static async resolveToken(input: string): Promise<Token> {
     const [token] = await this.getTokensSearch({
       query: input,
-      limit: "1",
     });
     if (!token) {
       throw new Error(`Token not found: ${input}`);

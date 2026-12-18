@@ -20,7 +20,6 @@ Token resolution depends on the context:
 
 ```bash
 jup spot tokens --search <query>
-jup spot tokens --search <query> --limit 5
 jup spot tokens --search <mint-address>
 jup spot tokens --search "<mint1>,<mint2>"
 ```
@@ -75,37 +74,6 @@ jup spot swap --from SOL --to USDC --amount 1 --dry-run
   "outUsdValue": 84.95,
   "priceImpact": 0.005, // max value of 100; 0.005 means 0.005%
   "networkFeeLamports": 5000 // divide by 10^9 for SOL fee
-}
-```
-
-### View portfolio
-
-```bash
-jup spot portfolio
-jup spot portfolio --key mykey
-jup spot portfolio --address <wallet-address>
-```
-
-- With no options, uses the active key's wallet
-- `--address` looks up any wallet without needing a key
-
-```js
-// Example JSON response:
-{
-  "totalValue": 1250.50, // total USD net worth
-  "tokens": [
-    {
-      "id": "So11...1112", // mint address
-      "symbol": "SOL",
-      "decimals": 9,
-      "amount": 10.5, // human-readable decimal balance
-      "rawAmount": "10500000000", // on-chain integer balance
-      "value": 892.50, // USD value of holdings
-      "price": 85.00, // current token USD price
-      "priceChange": 0.032, // 24h price change; 0.032 means 3.2%
-      "isVerified": true
-    }
-  ]
 }
 ```
 
@@ -211,9 +179,3 @@ jup spot swap --from SOL --to USDC --amount 1
 jup spot tokens --search <mint-address>
 ```
 
-### Check holdings then transfer
-
-```bash
-jup spot portfolio
-jup spot transfer --token USDC --to <recipient-address> --amount 50
-```

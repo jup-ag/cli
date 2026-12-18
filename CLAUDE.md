@@ -34,7 +34,7 @@ bun run ci
 - `PerpsCommand` — `perps positions/markets/open/set/close`
 - `PredictionsCommand` — `predictions events/positions/open/close/history`
 - `SignCommand` — `sign --tx <base64>`
-- `SpotCommand` — `spot tokens/quote/swap/portfolio/transfer/reclaim`
+- `SpotCommand` — `spot tokens/quote/swap/history/transfer/reclaim`
 - `UpdateCommand` — `update` (self-update CLI to latest version)
 - `VrfdCommand` — `vrfd check/submit`
 
@@ -51,19 +51,20 @@ bun run ci
 **API Clients** (`src/clients/`):
 
 - `DatapiClient` — Jupiter token data/search API
-- `UltraClient` — Jupiter Ultra swap API (quote + execute)
+- `SwapClient` — Jupiter Swap API V2 (`/swap/v2/order` + `/swap/v2/execute`)
+- `UltraClient` — Jupiter Ultra API (holdings, transfers, reclaim)
 - `PerpsClient` — Jupiter Perps API v2 (positions, orders, TP/SL)
 - `LendClient` — Jupiter Lend API (earn tokens, positions, earnings)
 - `PredictionsClient` — Jupiter Predictions API v1 (events, positions, orders, history)
 - `VrfdClient` — Jupiter Token Verification API (eligibility check, payment, execute)
 
-**Spot swap flow:** token search → Swap.execute → UltraClient.getOrder → Signer.signTransaction → UltraClient.postExecute
+**Spot swap flow:** token search → Swap.execute → SwapClient.getOrder → Signer.signTransaction → SwapClient.postExecute
 
 **Perps flow:** PerpsClient.post* → Signer.signTransaction → PerpsClient.postExecute
 
 **Lend deposit/withdraw flow:** LendClient.getTokens → resolve jlToken → Swap.execute → LendClient.getPositions (updated state)
 
-**Predictions flow:** PredictionsClient.postOrder → Signer.signTransaction → PredictionsClient.postExecute
+**Predictions flow:** PredictionsClient.postOrder → Signer.signTransaction → PredictionsClient.postExecute (with the build's `execution.context`)
 
 **Vrfd flow:** VrfdClient.checkEligibility → VrfdClient.craftTxn → Signer.signTransaction → VrfdClient.execute
 
