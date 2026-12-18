@@ -4,7 +4,7 @@
 
 ### Breaking Changes
 
-- Remove `spot portfolio`. It read Ultra `/holdings`, which has no public successor
+- Remove `spot portfolio`
 - Remove `--limit` from `spot tokens`. `/tokens/v2/search` documents only `query`
 
 ### Improvements
