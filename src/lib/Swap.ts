@@ -121,13 +121,19 @@ export class Swap {
       );
     }
 
+    if (!result.inputAmountResult || !result.outputAmountResult) {
+      process.stderr.write(
+        "Warning: the executed amounts were not returned, so the amounts shown are the quoted ones.\n"
+      );
+    }
+
     const inAmount = NumberConverter.fromChainAmount(
-      result.inputAmountResult,
+      result.inputAmountResult ?? order.inAmount,
       inputToken.decimals,
       inputMultiplier
     );
     const outAmount = NumberConverter.fromChainAmount(
-      result.outputAmountResult,
+      result.outputAmountResult ?? order.outAmount,
       outputToken.decimals,
       outputMultiplier
     );

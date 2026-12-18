@@ -48,8 +48,9 @@ export type PostExecuteResponse = {
   code: number;
   error?: string | undefined;
   signature: string;
-  inputAmountResult: string;
-  outputAmountResult: string;
+  // left out when swap-api cannot read the landed transaction
+  inputAmountResult?: string | undefined;
+  outputAmountResult?: string | undefined;
 };
 
 /**
