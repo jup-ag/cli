@@ -67,6 +67,13 @@ export class NumberConverter {
     decimals: number,
     multiplier?: number | undefined
   ): string {
+    // Without this, "5.26e-05" would be split at the "." and read as 5.26
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(amount)) {
+      throw new Error(
+        `Invalid amount "${amount}". Use a plain decimal number, e.g. 0.00005.`
+      );
+    }
+
     const [integerPart, fractionalPart] = amount.split(".");
     const postDecimals = this.removeInsignificantZeros(
       (integerPart ?? "") +
