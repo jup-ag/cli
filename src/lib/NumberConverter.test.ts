@@ -124,6 +124,39 @@ describe("toChainAmount", () => {
     expect(NumberConverter.toChainAmount("1.5", 6, 1)).toBe("1500000");
   });
 
+  test("rejects exponent notation", () => {
+    // 5 / 95000 as printed by Python, was read as 5.26315789
+    expect(() =>
+      NumberConverter.toChainAmount("5.2631578947368424e-05", 8)
+    ).toThrow("Invalid amount");
+    for (const amount of ["1e-5", "1.5e3", "1.123456E3"]) {
+      expect(() => NumberConverter.toChainAmount(amount, 6)).toThrow(
+        "Invalid amount"
+      );
+    }
+  });
+
+  test("rejects anything else that is not a plain decimal number", () => {
+    for (const amount of [
+      "",
+      ".",
+      "-5",
+      "1,000.50",
+      "1.000.000",
+      "0x10",
+      "abc",
+    ]) {
+      expect(() => NumberConverter.toChainAmount(amount, 6)).toThrow(
+        "Invalid amount"
+      );
+    }
+  });
+
+  test("accepts a missing integer or fractional part", () => {
+    expect(NumberConverter.toChainAmount(".5", 6)).toBe("500000");
+    expect(NumberConverter.toChainAmount("5.", 6)).toBe("5000000");
+  });
+
   test("round-trip with fromChainAmount", () => {
     const decimals = 6;
     const cases = ["1000000", "1500000", "500000", "100000000", "1"];
