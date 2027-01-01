@@ -1,6 +1,10 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { HDKey } from "@scure/bip32";
-import { generateMnemonic, mnemonicToSeedSync } from "@scure/bip39";
+import {
+  generateMnemonic,
+  mnemonicToSeedSync,
+  validateMnemonic,
+} from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import {
   getBase16Encoder,
@@ -34,6 +38,13 @@ export class KeyPair {
     phrase: string,
     derivationPath: string = "m/44'/501'/0'/0'"
   ): Promise<KeyPair> {
+    // mnemonicToSeedSync only checks the word count, so a typo would
+    // silently derive a different wallet.
+    if (!validateMnemonic(phrase, wordlist)) {
+      throw new Error(
+        "Invalid seed phrase. Check the spelling and order of the words."
+      );
+    }
     const seed = mnemonicToSeedSync(phrase);
     const useBip32 = derivationPath
       .split("/")

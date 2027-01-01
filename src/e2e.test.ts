@@ -98,6 +98,23 @@ describe("keys add (dist/index.js)", () => {
     expect(imported?.address).toBe(TEST_SEED_ADDRESS);
   });
 
+  test("mistyped seed phrase fails and leaves the existing key alone", () => {
+    runOk("keys", "add", "main", "--seed-phrase", TEST_SEED);
+    const keyFile = join(tmpHome, ".config", "jup", "keys", "main.json");
+    const before = readFileSync(keyFile, "utf-8");
+    const typo = TEST_SEED.replace(/intact$/, "into");
+
+    for (const args of [
+      ["keys", "add", "main", "--overwrite", "--seed-phrase", typo],
+      ["keys", "edit", "main", "--seed-phrase", typo],
+    ]) {
+      const result = runCli(...args);
+      expect(result.status).not.toBe(0);
+      expect(result.stdout + result.stderr).toContain("Invalid seed phrase");
+      expect(readFileSync(keyFile, "utf-8")).toBe(before);
+    }
+  });
+
   test("refuses to overwrite an existing key without --overwrite", () => {
     runOk("keys", "add", "dup");
 
