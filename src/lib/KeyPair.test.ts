@@ -70,6 +70,24 @@ describe("fromSeedPhrase", () => {
   });
 });
 
+describe("fromSeedPhrase — rejects invalid phrases", () => {
+  const words = TEST_MNEMONIC.split(" ");
+
+  for (const [name, phrase] of [
+    ["wrong word (bad checksum)", [...words.slice(0, -1), "into"].join(" ")],
+    ["word not in the wordlist", [...words.slice(0, -1), "intcat"].join(" ")],
+    ["swapped words", [words[1], words[0], ...words.slice(2)].join(" ")],
+    ["missing word", words.slice(0, -1).join(" ")],
+    ["trailing newline", `${TEST_MNEMONIC}\n`],
+  ] as const) {
+    test(name, async () => {
+      await expect(KeyPair.fromSeedPhrase(phrase)).rejects.toThrow(
+        "Invalid seed phrase"
+      );
+    });
+  }
+});
+
 describe("fromSeedPhrase — uses SLIP10 for all-hardened paths", () => {
   const toAddress = (kp: KeyPair) => getBase58Decoder().decode(kp.publicKey);
 
